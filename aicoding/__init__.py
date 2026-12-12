@@ -1,0 +1,1 @@
+"""AICoding application package."""
