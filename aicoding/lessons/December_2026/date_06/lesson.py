@@ -1,3 +1,4 @@
+from functools import partial
 from pathlib import Path
 
 from google import genai
@@ -6,14 +7,13 @@ from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from config import GOOGLE_API_KEY, MODEL
-from md_file_writer import add_message_to_md_file
+from md_file_writer import add_message_to_markdown_file
 from utils import ask_gemini
 
 file_name = Path(__file__).with_name("06_dec_class.md")
-add_message_to_md_file(
-    file_path=file_name,
-    clear_file=True,
-    File_title="LangChain Google GenAI Agent Response Dec 06",
+write_output = partial(add_message_to_markdown_file, file_path=file_name)
+write_output(
+    clear_file=True, file_title="LangChain Google GenAI Agent Response Dec 06"
 )
 
 
@@ -63,17 +63,11 @@ response = agent.invoke(
     }
 )
 
-add_message_to_md_file(
-    file_path=file_name,
-    message=response["messages"][-1].text,
-    title="Agent Response",
-)
+write_output(message=response["messages"][-1].text, title="Agent Response")
 
 
 # Hallucination Example Vague Question
 vague_question = "What is Tesla? In one sentence, explain the company and its founder."
 
 vague_response = ask_gemini(vague_question)
-add_message_to_md_file(
-    file_path=file_name, message=vague_response, title="Vague Question Response"
-)
+write_output(message=vague_response, title="Vague Question Response")

@@ -1,6 +1,6 @@
 # CodingNinjas AI Lessons
 
-A Streamlit-based workspace for running and reviewing AI and agent-based coding lessons. The application organizes lessons by category and date, displays the selected Python source, runs lesson scripts, and renders newly generated Markdown output.
+A Streamlit-based workspace for running and reviewing AI and agent-based coding lessons. The application organizes lessons by category and date, displays the selected Python source, runs lesson scripts, and renders generated Markdown output.
 
 The repository also includes a ScamGuard Streamlit example that sends text messages to Google Gemini for fraud detection and structured risk analysis.
 
@@ -8,8 +8,10 @@ The repository also includes a ScamGuard Streamlit example that sends text messa
 
 - Browse lessons by category and date
 - View lesson source code in the Streamlit interface
+- Show the selected category, date, and file name beside the source
 - Run Python lessons directly from the viewer
-- Display newly generated `*_class.md` output
+- Preview existing `*_class.md` output without rerunning a lesson
+- Adapt source and result panel heights to the window, with independent scrolling and visible run controls
 - Launch lesson-specific Streamlit apps in a separate browser window
 - Stop an active separate Streamlit app from the lesson viewer
 - Generate fraud-scam classifications and safety recommendations
@@ -148,19 +150,20 @@ output/
 
 ## Output Files
 
-Lesson scripts commonly write generated responses to Markdown files beside their Python source, such as:
+Lesson scripts write generated responses to Markdown files beside their Python source, such as:
 
 - `*_class.md`
 - `chat_bot_output_class.md`
 
-The lesson viewer records these files and shows them after a successful or completed run. General logs are stored in `output/logs/llm_calls.log`.
+The lesson viewer displays these files as soon as you select the lesson, and refreshes the preview after a run. General logs are stored in `output/logs/llm_calls.log`.
+When a report is initialized or cleared, the shared Markdown writer adds one generated timestamp at the top. Headings are separated by blank lines; horizontal dividers are omitted unless a lesson explicitly requests one with `include_divider=True`.
 
 ## Adding a Lesson
 
 1. Create a category folder under `aicoding/lessons/`.
 2. Add a date folder or use an existing folder such as `undated`.
 3. Place the lesson Python file inside that folder.
-4. Add a matching `*_class.md` file if the lesson writes Markdown output.
+4. Configure the lesson to write a matching `*_class.md` file with `add_message_to_markdown_file`.
 5. Restart the Streamlit app if the lesson viewer does not immediately display the new file.
 
 The viewer discovers lessons automatically. Files named `lesson.py` are shown before other Python files in the selected date folder, and `__init__.py` is ignored.

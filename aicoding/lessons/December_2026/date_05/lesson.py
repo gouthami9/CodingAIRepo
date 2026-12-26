@@ -1,3 +1,4 @@
+from functools import partial
 from pathlib import Path
 
 from google import genai
@@ -5,14 +6,13 @@ from langchain.agents import create_agent
 from openai import OpenAI
 import requests
 from config import *
-from md_file_writer import add_message_to_md_file
+from md_file_writer import add_message_to_markdown_file
 from google.genai import types
 
 file_name = Path(__file__).with_name("05_dec_class.md")
+write_output = partial(add_message_to_markdown_file, file_path=file_name)
 
-add_message_to_md_file(
-    file_path=file_name, clear_file=True, File_title="Google GenAI Client Test"
-)
+write_output(clear_file=True, file_title="Google GenAI Client Test")
 
 # sample code to test the google genai client
 client = genai.Client(api_key=GOOGLE_API_KEY)
@@ -21,7 +21,7 @@ response = client.models.generate_content(
     model=MODEL,
     contents="Who is the director of RRR movie?, Give me all movies directed by him.",
 )
-add_message_to_md_file( file_path=file_name, message=response.text, subtitle="Response from Google GenAI Client")
+write_output(message=response.text, subtitle="Response from Google GenAI Client")
 
 # OpenAI client test
 openai_client = OpenAI(
@@ -39,7 +39,10 @@ response = openai_client.chat.completions.create(
     model=MODEL,
     messages=messages,
 )   
-add_message_to_md_file( file_path=file_name, message=response.choices[0].message.content, subtitle="Response from OpenAI Client")
+write_output(
+    message=response.choices[0].message.content,
+    subtitle="Response from OpenAI Client",
+)
 
 
 # Waether API test
@@ -97,8 +100,7 @@ weather_response = ask_gemini_model(
     contents=conversation,
     tools=weather_tools,
 )
-add_message_to_md_file(
-    file_path=file_name,
+write_output(
     message=weather_response.text,
     subtitle="Google GenAI weather tool response",
 )
@@ -147,8 +149,7 @@ response = agent.invoke(
         ]
     }
 )
-add_message_to_md_file(
-    file_path=file_name,
+write_output(
     message=response["messages"][-1].text,
     title="LangChain Weather Agent Response",
 )

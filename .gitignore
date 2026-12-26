@@ -59,6 +59,8 @@ htmlcov/
 !.vscode/extensions.json
 *.code-workspace
 .history/
+.vscode/launch.json
+.vscode/settings.json
 
 # --- OS Generated Files ---
 .DS_Store

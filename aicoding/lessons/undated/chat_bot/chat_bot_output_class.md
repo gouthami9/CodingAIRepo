@@ -55,9 +55,9 @@ A Rubik’s Cube is a colorful 3D puzzle! The goal is to twist and turn the side
 
 ```json
 {
-  "Name": "Srithika",
-  "Age": 5,
-  "Email": "srithika@gmail.com"
+  "Name": "[NAME]",
+  "Age": "[AGE]",
+  "Email": "[EMAIL]"
 }
 ```
 

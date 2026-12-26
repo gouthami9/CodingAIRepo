@@ -1,20 +1,22 @@
 
 
+from functools import partial
 from pathlib import Path
 
 from google import genai
 from google.genai import types
 from config import GOOGLE_API_KEY, MODEL
 from logging_utils import LOG_FILE, log_message
-from md_file_writer import add_message_to_md_file
+from md_file_writer import add_message_to_markdown_file
 
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
 
 file_name = Path(__file__).with_name("first_class.md")
-add_message_to_md_file(
-    file_path=file_name,
-    File_title="First Lesson",
+write_output = partial(add_message_to_markdown_file, file_path=file_name)
+
+write_output(
+    file_title="First Lesson",
     clear_file=True,
 )
 
@@ -38,16 +40,12 @@ sample_questions = [
     " what are total number of rubik's cubes available in the market?",
 ]
 
-add_message_to_md_file(
-    file_path=file_name,
-    title='Conversation Example'
-)
+write_output(title="Conversation Example")
 
 for question in sample_questions:
     response = sample_chatbot.send_message(question)
     log_message(question, response)
-    add_message_to_md_file(
-        file_path=file_name,
+    write_output(
         subtitle=question,
         message=response.text,
     )

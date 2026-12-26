@@ -12,13 +12,14 @@ from lesson_registry import (
     get_dates,
     get_python_files,
     get_output_md_files,
-    get_output_md_state,
 )
 from config import LESSONS_ROOT, PROJECT_ROOT
 
 
 def run_python_file(file_path):
-    module_path = file_path.resolve().relative_to(PROJECT_ROOT.resolve()).with_suffix("")
+    module_path = (
+        file_path.resolve().relative_to(PROJECT_ROOT.resolve()).with_suffix("")
+    )
     module_name = ".".join(module_path.parts)
 
     return subprocess.run(
@@ -105,7 +106,32 @@ def start_streamlit_app(file_path):
 
 def main():
     st.set_page_config(page_title="AICoding Lessons", layout="wide")
-    st.title("AICoding Lessons")
+    hide_header_style = """
+        <style>
+            .st-key-lesson-source-panel,
+            .st-key-lesson-output-panel {
+                height: calc(100vh - 250px) !important;
+                height: calc(100dvh - 250px) !important;
+                min-height: 0 !important;
+                flex: 0 0 auto !important;
+                overflow-y: auto !important;
+            }
+            .stMainBlockContainer .block-container{
+            padding: 3rem 1rem !important
+            }
+            .st-key-lesson-breadcrumb > [data-testid="stElementContainer"]:nth-child(2),
+            .st-key-lesson-breadcrumb > [data-testid="stElementContainer"]:nth-child(4) {
+                flex: 0 0 12px !important;
+                min-width: 0 !important;
+            }
+            .st-key-lesson-breadcrumb > [data-testid="stElementContainer"]:nth-child(2) span[aria-label="chevron_right icon"],
+            .st-key-lesson-breadcrumb > [data-testid="stElementContainer"]:nth-child(4) span[aria-label="chevron_right icon"] {
+                font-size: 12px !important;
+            }
+        </style>
+    """
+    st.html(hide_header_style)
+    st.header("AICoding Lessons")
 
     lesson_path = None
     with st.sidebar:
@@ -134,82 +160,88 @@ def main():
                 )
                 lesson_path = LESSONS_ROOT / category / date / filename
 
-    code_column, output_column = st.columns(2)
+    lesson_key = str(lesson_path.resolve()) if lesson_path is not None else None
+    is_lesson_streamlit_app = (
+        lesson_path is not None and is_streamlit_app(lesson_path)
+    )
 
-    with code_column:
-        st.subheader("Selected file")
-        if lesson_path is None:
-            st.info("Select a category, date, and Python file from the sidebar.")
-        else:
-            st.code(lesson_path.read_text(encoding="utf-8"), language="python")
-
-    with output_column:
-        st.subheader("Run or open")
-        if lesson_path is None:
-            st.info("Select a Python file first.")
-        else:
-            lesson_key = str(lesson_path.resolve())
-            if is_streamlit_app(lesson_path):
-                current_app = st.session_state.get("separate_streamlit_app")
-                is_running = (
-                    current_app is not None
-                    and current_app["process"].poll() is None
+    show_code = False
+    if lesson_path is not None:
+        relative_path = lesson_path.relative_to(LESSONS_ROOT)
+        selected_category, selected_date = relative_path.parts[:2]
+        details_column, action_column = st.columns(
+            [2, 1], vertical_alignment="center"
+        )
+        with details_column:
+            with st.container(
+                horizontal=True,
+                vertical_alignment="center",
+                gap=None,
+                key="lesson-breadcrumb",
+            ):
+                st.badge(
+                    selected_category,
+                    icon=":material/folder:",
+                    color="blue",
                 )
-                if not is_running and st.button(
-                    "Launch separate Streamlit app", key="launch_streamlit"
+                st.markdown(":material/chevron_right:", width=12)
+                st.badge(
+                    selected_date,
+                    icon=":material/calendar_today:",
+                    color="violet",
+                )
+                st.markdown(":material/chevron_right:", width=12)
+                st.badge(
+                    lesson_path.name,
+                    icon=":material/description:",
+                    color="green",
+                )
+        with action_column:
+            code_control_column, action_button_column = st.columns(
+                [1, 2], vertical_alignment="center"
+            )
+            with code_control_column:
+                show_code = st.toggle(
+                    "Show code",
+                    key="show_lesson_code",
+                    value=False,
+                    help="Open the lesson source panel.",
+                )
+            with action_button_column:
+                if is_lesson_streamlit_app:
+                    current_app = st.session_state.get("separate_streamlit_app")
+                    is_running = (
+                        current_app is not None
+                        and current_app["process"].poll() is None
+                    )
+                    if not is_running and st.button(
+                        "Launch app",
+                        key="launch_streamlit",
+                        type="primary",
+                        icon=":material/open_in_new:",
+                        width="stretch",
+                        help="Launch the selected Streamlit lesson in a separate app.",
+                    ):
+                        try:
+                            with st.spinner("Starting the Streamlit app..."):
+                                start_streamlit_app(lesson_path)
+                        except (OSError, RuntimeError) as error:
+                            st.error(f"Could not start the Streamlit app: {error}")
+                elif st.button(
+                    "Run Python file",
+                    key="run_python_file",
+                    type="primary",
+                    icon=":material/play_arrow:",
+                    width="stretch",
+                    help="Run the selected Python file.",
                 ):
                     try:
-                        with st.spinner("Starting the Streamlit app..."):
-                            start_streamlit_app(lesson_path)
-                    except (OSError, RuntimeError) as error:
-                        st.error(f"Could not start the Streamlit app: {error}")
-
-                current_app = st.session_state.get("separate_streamlit_app")
-                if current_app is not None and current_app["process"].poll() is None:
-                    if current_app["path"] == lesson_key:
-                        app_url = f"http://127.0.0.1:{current_app['port']}"
-                        button1,button2 = st.columns(2)
-                        with button1:
-                            st.link_button("Open in a new tab", app_url)
-                        with button2: 
-                            if st.button("Stop separate app", key="stop_streamlit"):
-                                                try:
-                                                    current_app["process"].terminate()
-                                                except OSError as error:
-                                                    st.warning(f"The app may already have stopped: {error}")
-                                                st.session_state.pop("separate_streamlit_app", None)
-                                                st.rerun()
-                        st.iframe(
-                            app_url,
-                            height=750,
-                            alt=f"{lesson_path.stem} Streamlit app",
-                        )
-                    else:
-                        st.info(
-                            "Stop the currently running Streamlit app before "
-                            "launching this file."
-                        )
-                    
-                elif current_app is not None:
-                    st.error(
-                        "The separate app has stopped. Check the lesson viewer "
-                        "terminal for its error."
-                    )
-                    st.session_state.pop("separate_streamlit_app", None)
-            else:
-                if st.button("Run selected Python file", key="run_python_file"):
-                    try:
-                        previous_md_state = get_output_md_state(lesson_path)
                         run_result = run_python_file(lesson_path)
                         st.session_state["lesson_run"] = {
                             "path": lesson_key,
                             "returncode": run_result.returncode,
                             "stdout": run_result.stdout,
                             "stderr": run_result.stderr,
-                            "markdown": get_output_md_files(
-                                lesson_path,
-                                previous_state=previous_md_state,
-                            ),
                         }
                     except subprocess.TimeoutExpired as error:
                         st.session_state["lesson_run"] = {
@@ -222,12 +254,77 @@ def main():
                             "error": f"Could not run the selected file: {error}",
                         }
 
-                run_state = st.session_state.get("lesson_run")
-                # Messages Section
+    if show_code and lesson_path is not None:
+        code_column, output_column = st.columns([1, 1.15], gap="medium")
+        with code_column:
+            with st.container(
+                height="content", border=True, key="lesson-source-panel"
+            ):
+                st.markdown(":material/code: **Code**")
+                st.code(lesson_path.read_text(encoding="utf-8"), language="python")
+    else:
+        output_column = st.container()
+
+    with output_column:
+        if lesson_path is None:
+            st.caption("Choose a lesson from the sidebar to preview its output.")
+        elif is_lesson_streamlit_app:
+            if lesson_path is not None:
+                current_app = st.session_state.get("separate_streamlit_app")
+                if current_app is not None and current_app["process"].poll() is None:
+                    if current_app["path"] == lesson_key:
+                        app_url = f"http://127.0.0.1:{current_app['port']}"
+                        button1, button2 = st.columns(2)
+                        with button1:
+                            st.link_button("Open in a new tab", app_url)
+                        with button2:
+                            if st.button("Stop separate app", key="stop_streamlit"):
+                                try:
+                                    current_app["process"].terminate()
+                                except OSError as error:
+                                    st.warning(
+                                        f"The app may already have stopped: {error}"
+                                    )
+                                st.session_state.pop("separate_streamlit_app", None)
+                                st.rerun()
+                        st.iframe(
+                            app_url,
+                            height=750,
+                            alt=f"{lesson_path.stem} Streamlit app",
+                        )
+                    else:
+                        st.info(
+                            "Stop the currently running Streamlit app before "
+                            "launching this file."
+                        )
+
+                elif current_app is not None:
+                    st.error(
+                        "The separate app has stopped. Check the lesson viewer "
+                        "terminal for its error."
+                    )
+                    st.session_state.pop("separate_streamlit_app", None)
+        else:
+
+            run_state = st.session_state.get("lesson_run")
+            markdown_outputs = get_output_md_files(lesson_path)
+            with st.container(
+                height="content",
+                border=True,
+                gap="small",
+                key="lesson-output-panel",
+            ):
+                st.markdown(":material/description: **Output**")
                 if not run_state or run_state["path"] != lesson_key:
-                    st.info("Run this file to see its console and Markdown output.")
+                    if not markdown_outputs:
+                        st.info(
+                            "No Markdown output file exists yet. Run this file "
+                            "to generate it."
+                        )
                 elif "error" in run_state:
-                    st.error(run_state["error"])
+                    st.error(
+                        "File could not be run. Expand Errors and warnings for details."
+                    )
                 else:
                     if run_state["returncode"] != 0:
                         st.error(
@@ -239,19 +336,32 @@ def main():
                     if run_state["stdout"]:
                         st.markdown("**Console output**")
                         st.code(run_state["stdout"])
-                    if run_state["stderr"]:
-                        st.markdown("**Errors and warnings**")
-                        st.code(run_state["stderr"])
 
-                    if run_state["markdown"]:
-                        for output_file in run_state["markdown"]:
-                            st.subheader(output_file["name"])
-                            st.markdown(output_file["content"])
-                    elif run_state["returncode"] == 0:
-                        st.warning(
-                            "The file finished, but no new *_class.md file was found "
-                            "beside it."
-                        )
+                if run_state and run_state["path"] == lesson_key:
+                    run_error = run_state.get("error")
+                    stderr = run_state.get("stderr")
+                    if run_error or stderr:
+                        with st.expander(
+                            "Errors and warnings",
+                            expanded=False,
+                            icon=":material/warning:",
+                        ):
+                            if run_error:
+                                st.markdown("**Run error**")
+                                st.code(run_error)
+                            if stderr:
+                                if run_error:
+                                    st.markdown("**Standard error**")
+                                st.code(stderr)
+
+                if markdown_outputs:
+                    for index, output_file in enumerate(markdown_outputs):
+                        if index:
+                            st.space("small")
+                        st.markdown(output_file["content"])
+                elif run_state and run_state["path"] == lesson_key:
+                    st.info("No *_class.md output file was found beside this file.")
+
 
 if __name__ == "__main__":
     main()
