@@ -16,8 +16,8 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPEN_WEATHER_API_KEY = os.getenv("OPEN_WEATHER_API_KEY")
 
 # Set the model to be used for LLM calls
-MODEL = "gemini-3.5-flash-lite"
-EMBEDDER_MODEL = "all-MiniLM-L6-v2"
+MODEL = "gemini-3.5-flash"
+MiniLM_EMBEDDER_MODELS = ["all-MiniLM-L6-v2", "paraphrase-MiniLM-L3-v2"]
 
 # URL for OpenWeatherMap API
 OPEN_WEATHER_API_URL = "https://api.openweathermap.org/data/2.5/weather"

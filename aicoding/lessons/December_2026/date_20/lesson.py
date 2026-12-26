@@ -4,9 +4,9 @@ from pathlib import Path
 from sentence_transformers import SentenceTransformer
 
 from google import genai
-from config import GOOGLE_API_KEY, MODEL, EMBEDDER_MODEL
+from config import GOOGLE_API_KEY, MODEL, MiniLM_EMBEDDER_MODELS
 from md_file_writer import add_message_to_markdown_file
-from .chunks_file import story_chunks
+from aicoding.resources.chunks_file import story_chunks
 
 
 output_file = Path(__file__).with_name("20_dec_class.md")
@@ -16,7 +16,7 @@ google_client = genai.Client(api_key=GOOGLE_API_KEY)
 write_output(clear_file=True, file_title="Module 2 Session 2")
 
 # pip install -q sentence-transformers nltk langchain-text-splitters
-embedder = SentenceTransformer(EMBEDDER_MODEL)
+embedder = SentenceTransformer(MiniLM_EMBEDDER_MODELS[0])
 
 
 # Query -> Searcher -> LLM -> Answer
