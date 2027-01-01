@@ -11,7 +11,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[4]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from config import GOOGLE_API_KEY, MODEL
+from config import API_KEY, MODEL
 
 INSTRUCTIONS_FILE = Path(__file__).with_name("fraud_instructions.md")
 REQUIRED_KEYS = {
@@ -174,7 +174,7 @@ def main() -> None:
             else:
                 st.markdown(message["content"])  # type: ignore
 
-    if not GOOGLE_API_KEY:
+    if not API_KEY.GOOGLE.value:
         st.warning(
             "Set GOOGLE_API_KEY in the project's .env file or environment "
             "before analyzing messages."
@@ -182,7 +182,7 @@ def main() -> None:
 
     prompt = st.chat_input(
         "Paste a message to check for scam indicators",
-        disabled=not GOOGLE_API_KEY,
+        disabled=not API_KEY.GOOGLE.value,
         submit_mode="disable",
         key="fraud_chat_input",
     )
@@ -196,7 +196,7 @@ def main() -> None:
     system_prompt = INSTRUCTIONS_FILE.read_text(encoding="utf-8")
     with st.chat_message("assistant"):
         with st.spinner("Checking the message..."):
-            response = get_fraud_agent(GOOGLE_API_KEY).invoke(
+            response = get_fraud_agent(API_KEY.GOOGLE.value).invoke(
                 [
                     SystemMessage(content=system_prompt),
                     HumanMessage(content=prompt),

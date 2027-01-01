@@ -2,9 +2,9 @@ import time
 from google import genai
 from google.genai import types
 
-from config import GOOGLE_API_KEY, MODEL
+from config import API_KEY, MODEL
 
-client = genai.Client(api_key=GOOGLE_API_KEY)
+client = genai.Client(api_key=API_KEY.GOOGLE.value)
 last_call_time = 0.0
 
 

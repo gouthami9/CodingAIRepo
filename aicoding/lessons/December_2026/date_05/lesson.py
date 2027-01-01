@@ -15,7 +15,7 @@ write_output = partial(add_message_to_markdown_file, file_path=file_name)
 write_output(clear_file=True, file_title="Google GenAI Client Test")
 
 # sample code to test the google genai client
-client = genai.Client(api_key=GOOGLE_API_KEY)
+client = genai.Client(api_key=API_KEY.GOOGLE.value)
 
 response = client.models.generate_content(
     model=MODEL,
@@ -25,7 +25,7 @@ write_output(message=response.text, subtitle="Response from Google GenAI Client"
 
 # OpenAI client test
 openai_client = OpenAI(
-    api_key=GOOGLE_API_KEY,
+    api_key=API_KEY.GOOGLE.value,
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
 )
 
@@ -52,7 +52,7 @@ def get_current_temperature(location: str) -> dict:
 
     params = {
         "q": location,
-        "appid": OPEN_WEATHER_API_KEY,
+        "appid": API_KEY.OPEN_WEATHER.value,
         "units": "metric",
     }
 
@@ -112,7 +112,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.tools import tool
 
 llm = ChatGoogleGenerativeAI(
-    model=MODEL,google_api_key=GOOGLE_API_KEY)
+    model=MODEL,google_api_key=API_KEY.GOOGLE.value)
 
 @tool
 def get_current_temperature(location: str) -> dict:
@@ -121,7 +121,7 @@ def get_current_temperature(location: str) -> dict:
 
     params = {
         "q": location,
-        "appid": OPEN_WEATHER_API_KEY,
+        "appid": API_KEY.OPEN_WEATHER.value,
         "units": "metric",
     }
 

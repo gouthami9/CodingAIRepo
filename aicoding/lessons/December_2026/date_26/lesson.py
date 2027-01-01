@@ -9,7 +9,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.vectorstores.utils import maximal_marginal_relevance
 from sentence_transformers import SentenceTransformer
 
-from config import GOOGLE_API_KEY, MiniLM_EMBEDDER_MODELS, PROJECT_ROOT
+from config import API_KEY, MiniLM_EMBEDDER_MODELS, PROJECT_ROOT
 from md_file_writer import add_message_to_markdown_file
 
 COFFEE_FILES_PATH = PROJECT_ROOT / "aicoding" / "resources" / "coffee_pages"
@@ -21,9 +21,11 @@ write_output = partial(add_message_to_markdown_file, file_path=output_file)
 write_output(clear_file=True, file_title="Module 2 Session 3")
 
 # Initializing Client and Embedder
-google_client = genai.Client(api_key=GOOGLE_API_KEY)
-all_mini_embedder = SentenceTransformer(MiniLM_EMBEDDER_MODELS[0])
-paraphrase_embedder = SentenceTransformer(MiniLM_EMBEDDER_MODELS[1])
+google_client = genai.Client(api_key=API_KEY.GOOGLE.value)
+all_mini_embedder = SentenceTransformer(MiniLM_EMBEDDER_MODELS.ALL_MINILM.value)
+paraphrase_embedder = SentenceTransformer(
+    MiniLM_EMBEDDER_MODELS.PARAPHRASE_MINILM.value
+)
 
 
 # Initialize the coffee pages folder and collect the HTML file paths
@@ -46,16 +48,18 @@ print("Each page now starts like this:", page_texts[0][:80], "...")
 
 embedding_of_titles = all_mini_embedder.encode(page_titles)
 
-def get_results_scores(scores,chunks,k):
+
+def get_results_scores(scores, chunks, k):
     best = scores.topk(k)
     results = []
     for score, position in zip(best.values, best.indices):
         results.append([round(float(score), 3), chunks[position]])
     return results
 
+
 def search(embedder, question, chunks, k):
     scores = embedder.similarity(embedder.encode(question), embedder.encode(chunks))[0]
-    return get_results_scores(scores=scores,chunks=chunks,k=k)
+    return get_results_scores(scores=scores, chunks=chunks, k=k)
 
 
 question_1 = "frothy coffee whipped by hand"
@@ -89,13 +93,13 @@ splitter = RecursiveCharacterTextSplitter(
 )
 result_of_splitter = splitter.split_text(page_texts[0])
 
-write_output(title="Splitters",message=result_of_splitter)
+write_output(title="Splitters", message=result_of_splitter)
 
 # Retriever
 write_output(title="Using splitters for chunks to vector Embeddings")
 question = "Which is best coffee for aroma?"
 
-write_output(message=f'Question: {question}')
+write_output(message=f"Question: {question}")
 
-for score , heading in search(all_mini_embedder,question,page_titles,6):
-    write_output(message=f'{score}: {heading}')
+for score, heading in search(all_mini_embedder, question, page_titles, 6):
+    write_output(message=f"{score}: {heading}")

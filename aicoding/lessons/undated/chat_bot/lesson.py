@@ -6,7 +6,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
-from config import GOOGLE_API_KEY, MODEL
+from config import API_KEY, MODEL
 from md_file_writer import add_message_to_markdown_file
 
 CHAT_BOT_OUTPUT_FILE = Path(__file__).with_name("chat_bot_output_class.md")
@@ -15,7 +15,7 @@ write_output = partial(
 )
 
 langchain_chat_bot = ChatGoogleGenerativeAI(
-    model=MODEL, google_api_key=GOOGLE_API_KEY
+    model=MODEL, google_api_key=API_KEY.GOOGLE.value
 )
 
 

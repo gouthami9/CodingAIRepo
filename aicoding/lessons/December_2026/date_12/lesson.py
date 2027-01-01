@@ -1,7 +1,7 @@
 from functools import partial
 from pathlib import Path
 
-from config import GOOGLE_API_KEY, MODEL
+from config import API_KEY, MODEL
 from md_file_writer import add_message_to_markdown_file
 
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -16,7 +16,9 @@ write_output(
     clear_file=True,
 )
 
-google_agent = ChatGoogleGenerativeAI(model=MODEL, google_api_key=GOOGLE_API_KEY)
+google_agent = ChatGoogleGenerativeAI(
+    model=MODEL, google_api_key=API_KEY.GOOGLE.value
+)
 instructions = Path(__file__).with_name("fraud_instructions.md")
 
 

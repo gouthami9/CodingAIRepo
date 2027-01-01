@@ -6,7 +6,7 @@ import requests
 from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
-from config import GOOGLE_API_KEY, MODEL
+from config import API_KEY, MODEL
 from md_file_writer import add_message_to_markdown_file
 from utils import ask_gemini
 
@@ -18,7 +18,7 @@ write_output(
 
 
 # initialize the LLM with the Google Generative AI model and API key
-llm = ChatGoogleGenerativeAI(model=MODEL, google_api_key=GOOGLE_API_KEY)
+llm = ChatGoogleGenerativeAI(model=MODEL, google_api_key=API_KEY.GOOGLE.value)
 
 # create agent with the LLM and a tool
 

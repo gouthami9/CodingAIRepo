@@ -5,12 +5,12 @@ from pathlib import Path
 
 from google import genai
 from google.genai import types
-from config import GOOGLE_API_KEY, MODEL
+from config import API_KEY, MODEL
 from logging_utils import LOG_FILE, log_message
 from md_file_writer import add_message_to_markdown_file
 
 
-client = genai.Client(api_key=GOOGLE_API_KEY)
+client = genai.Client(api_key=API_KEY.GOOGLE.value)
 
 file_name = Path(__file__).with_name("first_class.md")
 write_output = partial(add_message_to_markdown_file, file_path=file_name)
